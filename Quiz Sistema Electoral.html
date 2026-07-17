@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Kahoot: Sistema Electoral</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f3ecdc;
+    --navy:#152c40;
+    --coral:#c1443c;
+    --teal:#2c7a72;
+    --gold:#e6a637;
+    --skyblue:#8fb9cf;
+    --paper:#fbf7ec;
+    --ink:#1c1c1c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(143,185,207,0.35), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(230,166,55,0.25), transparent 45%),
+      var(--navy);
+    min-height:100vh;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .stamp-edge{
+    position:relative;
+  }
+  .stamp-edge::before{
+    content:"";
+    position:absolute;
+    inset:-10px;
+    background:repeating-radial-gradient(circle at 0 0, transparent 0, transparent 8px, transparent 8px);
+  }
+  #app{
+    width:100%;
+    max-width:640px;
+  }
+  .card{
+    background:var(--paper);
+    border-radius:22px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35), 0 0 0 6px var(--coral), 0 0 0 12px var(--paper);
+    padding:32px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::after{
+    content:"";
+    position:absolute;
+    top:14px; right:14px; bottom:14px; left:14px;
+    border:2px dashed rgba(21,44,64,0.18);
+    border-radius:12px;
+    pointer-events:none;
+  }
+  /* START SCREEN */
+  .start{
+    text-align:center;
+  }
+  .badge{
+    display:inline-block;
+    background:var(--navy);
+    color:var(--cream);
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:2px;
+    padding:6px 14px;
+    border-radius:100px;
+    margin-bottom:16px;
+    text-transform:uppercase;
+  }
+  h1.title{
+    font-family:'Fredoka',sans-serif;
+    font-size:32px;
+    font-weight:700;
+    color:var(--navy);
+    margin:0 0 10px;
+    line-height:1.15;
+  }
+  .subtitle{
+    color:#4a5a68;
+    font-size:15px;
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+  .start-illustration{
+    font-size:54px;
+    margin-bottom:6px;
+  }
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:17px;
+    border:none;
+    border-radius:14px;
+    padding:14px 30px;
+    cursor:pointer;
+    color:white;
+    background:var(--coral);
+    box-shadow:0 6px 0 #8a2f28;
+    transition:transform .08s ease;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #8a2f28; }
+  .btn:hover{filter:brightness(1.05);}
+  .btn.secondary{
+    background:var(--teal);
+    box-shadow:0 6px 0 #184f49;
+  }
+  .btn.secondary:active{box-shadow:0 2px 0 #184f49;}
+
+  /* QUIZ SCREEN */
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+    font-family:'Fredoka',sans-serif;
+  }
+  .progress-pill{
+    background:var(--navy);
+    color:var(--cream);
+    font-size:13px;
+    font-weight:600;
+    padding:5px 12px;
+    border-radius:100px;
+  }
+  .score-pill{
+    background:var(--gold);
+    color:var(--navy);
+    font-size:13px;
+    font-weight:700;
+    padding:5px 12px;
+    border-radius:100px;
+  }
+  .progress-track{
+    width:100%;
+    height:8px;
+    background:rgba(21,44,64,0.12);
+    border-radius:100px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--teal);
+    border-radius:100px;
+    transition:width .3s ease;
+  }
+  .question-box{
+    background:var(--navy);
+    color:var(--cream);
+    border-radius:16px;
+    padding:22px 20px;
+    margin-bottom:20px;
+    min-height:76px;
+    display:flex;
+    align-items:center;
+  }
+  .question-box p{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:19px;
+    line-height:1.35;
+    margin:0;
+  }
+  .timer-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .timer-track{
+    flex:1;
+    height:6px;
+    background:rgba(21,44,64,0.12);
+    border-radius:100px;
+    overflow:hidden;
+  }
+  .timer-fill{
+    height:100%;
+    background:var(--coral);
+    width:100%;
+    transition:width 1s linear;
+  }
+  .timer-num{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    color:var(--navy);
+    width:22px;
+    text-align:right;
+  }
+  .answers{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  @media (max-width:480px){
+    .answers{grid-template-columns:1fr;}
+  }
+  .answer{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border:none;
+    border-radius:12px;
+    padding:16px 14px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:500;
+    font-size:15px;
+    color:white;
+    cursor:pointer;
+    text-align:left;
+    box-shadow:0 5px 0 rgba(0,0,0,0.22);
+    transition:transform .08s ease, filter .12s ease;
+  }
+  .answer:hover:not(:disabled){filter:brightness(1.08);}
+  .answer:active:not(:disabled){transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,0.22);}
+  .answer .shape{
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .a0{background:var(--coral);}
+  .a1{background:#3f6fa8;}
+  .a2{background:var(--gold);}
+  .a3{background:var(--teal);}
+  .answer.correct{ outline:4px solid #fff; filter:brightness(1.1); }
+  .answer.wrong{ opacity:0.45; }
+  .answer:disabled{ cursor:default; }
+
+  .feedback{
+    margin-top:16px;
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    text-align:center;
+    min-height:22px;
+  }
+  .feedback.ok{color:var(--teal);}
+  .feedback.bad{color:var(--coral);}
+
+  .next-row{
+    margin-top:18px;
+    text-align:right;
+  }
+
+  /* RESULTS */
+  .results{
+    text-align:center;
+  }
+  .score-big{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    font-size:52px;
+    color:var(--navy);
+    margin:6px 0 2px;
+  }
+  .score-label{
+    color:#4a5a68;
+    font-size:14px;
+    margin-bottom:22px;
+  }
+  .rank{
+    display:inline-block;
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    padding:8px 18px;
+    border-radius:100px;
+    background:var(--gold);
+    color:var(--navy);
+    margin-bottom:22px;
+  }
+  .review{
+    text-align:left;
+    margin:18px 0 24px;
+    max-height:260px;
+    overflow-y:auto;
+    padding-right:4px;
+  }
+  .review-item{
+    display:flex;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px solid rgba(21,44,64,0.1);
+    font-size:13.5px;
+  }
+  .review-item:last-child{border-bottom:none;}
+  .mark{font-size:15px; line-height:1.4;}
+  .btn-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="card">
+
+    <!-- START -->
+    <div id="screen-start" class="start">
+      <div class="badge">12-2 · Estudios Sociales y Cívica</div>
+      <div class="start-illustration">🗳️</div>
+      <h1 class="title">Mi participación fortalece<br>el sistema electoral</h1>
+      <p class="subtitle">15 preguntas sobre el sistema electoral costarricense, el TSE, el proceso electoral, la participación ciudadana y los partidos políticos.</p>
+      <button class="btn" onclick="startQuiz()">Empezar quiz ▶</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="screen-quiz" class="hidden">
+      <div class="topbar">
+        <span class="progress-pill" id="progressPill">Pregunta 1 / 15</span>
+        <span class="score-pill" id="scorePill">⭐ 0 pts</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+      <div class="timer-wrap">
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        <span class="timer-num" id="timerNum">15</span>
+      </div>
+
+      <div class="question-box"><p id="questionText"></p></div>
+
+      <div class="answers" id="answersGrid"></div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row">
+        <button class="btn secondary hidden" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="screen-results" class="results hidden">
+      <div class="badge">Resultado final</div>
+      <div class="score-big" id="finalScore">0</div>
+      <div class="score-label">de 15 puntos posibles</div>
+      <div class="rank" id="rankLabel">—</div>
+      <div class="review" id="reviewList"></div>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="startQuiz()">🔁 Repetir</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "¿Qué es el sistema electoral?",
+    options: [
+      "Conjunto de normas, instituciones y procedimientos para elegir representantes mediante el voto",
+      "Un reglamento de tránsito vehicular",
+      "Una organización deportiva nacional",
+      "Un sistema de préstamos bancarios"
+    ],
+    correct: 0
+  },
+  {
+    q: "¿Qué institución organiza, dirige y supervisa las elecciones en Costa Rica?",
+    options: ["El Registro Civil", "El Tribunal Supremo de Elecciones (TSE)", "La Asamblea Legislativa", "El Ministerio de Educación"],
+    correct: 1
+  },
+  {
+    q: "¿Cuál es la función principal del Registro Civil?",
+    options: [
+      "Organizar la campaña electoral",
+      "Contar los votos el día de la elección",
+      "Elaborar el padrón electoral e inscribir nacimientos, matrimonios y defunciones",
+      "Publicar los resultados oficiales"
+    ],
+    correct: 2
+  },
+  {
+    q: "¿Qué es el sufragio?",
+    options: ["Un impuesto electoral", "El derecho al voto", "El conteo oficial de votos", "Una etapa de la campaña"],
+    correct: 1
+  },
+  {
+    q: "¿Qué es el padrón electoral?",
+    options: [
+      "La lista de partidos inscritos",
+      "El reglamento del TSE",
+      "La lista oficial de personas con derecho a votar",
+      "La lista de candidatos a diputado"
+    ],
+    correct: 2
+  },
+  {
+    q: "¿Cuáles son las características del voto en Costa Rica?",
+    options: [
+      "Obligatorio, público y anual",
+      "Universal, libre, directo, secreto y periódico",
+      "Restringido, indirecto y confidencial",
+      "Voluntario, colectivo y bianual"
+    ],
+    correct: 1
+  },
+  {
+    q: "¿Cada cuántos años se eligen presidente, diputados y autoridades municipales?",
+    options: ["Cada 2 años", "Cada 4 años", "Cada 6 años", "Cada 8 años"],
+    correct: 1
+  },
+  {
+    q: "¿Cuál es la primera etapa del proceso electoral?",
+    options: ["Votación", "Escrutinio", "Convocatoria", "Campaña electoral"],
+    correct: 2
+  },
+  {
+    q: "Después de la inscripción de candidaturas, ¿qué etapa sigue?",
+    options: ["Declaración de resultados", "Campaña electoral", "Escrutinio", "Convocatoria"],
+    correct: 1
+  },
+  {
+    q: "¿Qué se hace durante el escrutinio?",
+    options: [
+      "Se inscriben los candidatos",
+      "Se realiza el conteo oficial de los votos",
+      "Se elabora el padrón electoral",
+      "Se convoca a elecciones"
+    ],
+    correct: 1
+  },
+  {
+    q: "¿Qué es la participación ciudadana?",
+    options: [
+      "Asistir únicamente a actos cívicos escolares",
+      "La participación activa de las personas en los asuntos públicos, como votar e informarse",
+      "Pagar los impuestos municipales",
+      "Trabajar en una institución pública"
+    ],
+    correct: 1
+  },
+  {
+    q: "¿Qué es el abstencionismo?",
+    options: [
+      "Votar en blanco",
+      "No poder votar por no tener edad",
+      "La decisión de no votar teniendo el derecho de hacerlo",
+      "Votar por más de un candidato"
+    ],
+    correct: 2
+  },
+  {
+    q: "¿Cuál de las siguientes NO es una causa del abstencionismo?",
+    options: ["Desinterés", "Desinformación", "Desconfianza", "Participación activa"],
+    correct: 3
+  },
+  {
+    q: "¿Cómo se financian los partidos políticos?",
+    options: ["Solo con fondos privados", "Solo con fondos públicos", "Con recursos públicos y privados", "Con donaciones extranjeras"],
+    correct: 2
+  },
+  {
+    q: "¿Cómo puede participar un joven que aún no tiene edad para votar?",
+    options: [
+      "No tiene ninguna forma de participar",
+      "En organizaciones estudiantiles, voluntariados y proyectos comunales",
+      "Solo puede ver noticias sobre política",
+      "Puede votar de forma anticipada"
+    ],
+    correct: 1
+  }
+];
+
+const TIME_PER_Q = 15;
+const shapes = ["▲","◆","●","■"];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let timer = null;
+let timeLeft = TIME_PER_Q;
+let userAnswers = [];
+
+function $(id){ return document.getElementById(id); }
+
+function startQuiz(){
+  current = 0; score = 0; userAnswers = [];
+  $("screen-start").classList.add("hidden");
+  $("screen-results").classList.add("hidden");
+  $("screen-quiz").classList.remove("hidden");
+  loadQuestion();
+}
+
+function loadQuestion(){
+  answered = false;
+  clearInterval(timer);
+  timeLeft = TIME_PER_Q;
+  const q = QUESTIONS[current];
+
+  $("progressPill").textContent = `Pregunta ${current+1} / ${QUESTIONS.length}`;
+  $("scorePill").textContent = `⭐ ${score} pts`;
+  $("progressFill").style.width = `${(current/QUESTIONS.length)*100}%`;
+  $("questionText").textContent = q.q;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("nextBtn").classList.add("hidden");
+  $("timerFill").style.transition = "none";
+  $("timerFill").style.width = "100%";
+  $("timerNum").textContent = timeLeft;
+  requestAnimationFrame(()=>{ $("timerFill").style.transition = "width 1s linear"; });
+
+  const grid = $("answersGrid");
+  grid.innerHTML = "";
+  q.options.forEach((opt, i)=>{
+    const btn = document.createElement("button");
+    btn.className = `answer a${i}`;
+    btn.innerHTML = `<span class="shape">${shapes[i]}</span><span>${opt}</span>`;
+    btn.onclick = ()=>selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  timer = setInterval(()=>{
+    timeLeft--;
+    $("timerNum").textContent = timeLeft;
+    $("timerFill").style.width = `${(timeLeft/TIME_PER_Q)*100}%`;
+    if(timeLeft <= 0){
+      clearInterval(timer);
+      if(!answered) selectAnswer(-1);
+    }
+  }, 1000);
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  clearInterval(timer);
+  const q = QUESTIONS[current];
+  const buttons = document.querySelectorAll(".answer");
+  buttons.forEach((b, i)=>{
+    b.disabled = true;
+    if(i === q.correct) b.classList.add("correct");
+    else if(i === idx) b.classList.add("wrong");
+  });
+
+  const correct = idx === q.correct;
+  if(correct){
+    const bonus = Math.max(0, timeLeft);
+    score += 10 + bonus;
+    $("feedback").textContent = "¡Correcto! 🎉";
+    $("feedback").className = "feedback ok";
+  } else {
+    $("feedback").textContent = idx === -1 ? "⏱️ Se acabó el tiempo" : "Incorrecto";
+    $("feedback").className = "feedback bad";
+  }
+  userAnswers.push({ q: q.q, chosen: idx, correct: q.correct, options: q.options, wasCorrect: correct });
+  $("scorePill").textContent = `⭐ ${score} pts`;
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent = current === QUESTIONS.length - 1 ? "Ver resultados 🏁" : "Siguiente →";
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= QUESTIONS.length){
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults(){
+  $("screen-quiz").classList.add("hidden");
+  $("screen-results").classList.remove("hidden");
+  const correctCount = userAnswers.filter(a=>a.wasCorrect).length;
+  $("finalScore").textContent = correctCount;
+
+  let rank = "Sigue practicando 📘";
+  if(correctCount === 15) rank = "¡Puntaje perfecto! 🏆";
+  else if(correctCount >= 12) rank = "¡Excelente! 🌟";
+  else if(correctCount >= 9) rank = "¡Muy bien! 👍";
+  else if(correctCount >= 6) rank = "Vas por buen camino 🙂";
+  $("rankLabel").textContent = rank;
+
+  const list = $("reviewList");
+  list.innerHTML = "";
+  userAnswers.forEach((a, i)=>{
+    const div = document.createElement("div");
+    div.className = "review-item";
+    div.innerHTML = `<span class="mark">${a.wasCorrect ? "✅" : "❌"}</span>
+      <span><strong>${i+1}.</strong> ${a.q}<br>
+      <span style="color:${a.wasCorrect?'#2c7a72':'#c1443c'}">Correcta: ${a.options[a.correct]}</span></span>`;
+    list.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>
